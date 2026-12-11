@@ -17,7 +17,7 @@ class OutputTransformer extends WireData implements Module, ConfigurableModule {
 	public static function getModuleInfo() {
 		return array(
 			'title' => 'OutputTransformer',
-			'version' => '0.5.1',
+			'version' => '0.6.0',
 			'summary' => 'Strips extra symbols from output, performs typographics, replacements etc.',
 			'author' => 'AT / atis.pro',
 			'href' => 'http://atis.pro',
@@ -44,6 +44,27 @@ class OutputTransformer extends WireData implements Module, ConfigurableModule {
 		'typografIntl' => 'PHP_Typography\\PHP_Typography',
 		'typografCyr' => 'EMT\\EMTypograph',
 	);
+
+	//Intl, scope "punctuation": the php-typography rules switched off, so only quotes, dashes
+	//and ellipses change (no hyphens, no <span> wrappers, no added spaces or nbsp)
+	const INTL_MARKUP_RULES = array(
+		'set_hyphenation', 'set_smart_diacritics', 'set_smart_marks', 'set_smart_math', 'set_smart_exponents',
+		'set_smart_fractions', 'set_smart_ordinal_suffix', 'set_smart_area_units', 'set_single_character_word_spacing',
+		'set_fraction_spacing', 'set_unit_spacing', 'set_numbered_abbreviation_spacing', 'set_dash_spacing',
+		'set_space_collapse', 'set_dewidow', 'set_wrap_hard_hyphens', 'set_wrap_urls', 'set_wrap_emails',
+		'set_style_ampersands', 'set_style_caps', 'set_style_initial_quotes', 'set_style_numbers',
+		'set_style_hanging_punctuation',
+	);
+
+	//Intl quote styles: setting value => php-typography primary and secondary style
+	const INTL_QUOTES = array(
+		'de' => array('doubleLow9Reversed', 'singleLow9Reversed'),
+		'deGuillemets' => array('doubleGuillemetsReversed', 'singleGuillemetsReversed'),
+		'ch' => array('doubleGuillemets', 'singleGuillemets'),
+	);
+
+	//Intl dash styles a setting may name (php-typography Dash_Style values)
+	const INTL_DASHES = array('traditionalUS', 'international', 'internationalNoHairSpaces');
 
 	//typograf method => its Composer package
 	const PACKAGES = array(
@@ -387,13 +408,31 @@ class OutputTransformer extends WireData implements Module, ConfigurableModule {
 		$locale = $locales[$this->languageName()] ?? 'en-US';
 
 		$settings = new \PHP_Typography\Settings();
-		$settings->set_hyphenation(true);
-		$settings->set_hyphenation_language($locale);
+		if($this->intlScope === 'punctuation') {
+			//only quotes, dashes and ellipses: every rule that adds markup, spaces or hyphens is off
+			foreach(self::INTL_MARKUP_RULES as $rule) $settings->$rule(false);
+			$settings->set_smart_quotes(true);
+			$settings->set_smart_dashes(true);
+			$settings->set_smart_ellipses(true);
+		} else {
+			$settings->set_hyphenation(true);
+			$settings->set_hyphenation_language($locale);
+		}
+		if(isset(self::INTL_QUOTES[$this->intlQuotes])) {
+			[$primary, $secondary] = self::INTL_QUOTES[$this->intlQuotes];
+			$settings->set_smart_quotes_primary($primary);
+			$settings->set_smart_quotes_secondary($secondary);
+		}
+		if(in_array($this->intlDashes, self::INTL_DASHES, true)) $settings->set_smart_dashes_style($this->intlDashes);
 
+		//php-typography returns a whole document (with a doctype) unchanged, as its parser rejects
+		//it; up to 0.5.1 full pages were therefore never typographed. The body is processed as a
+		//fragment, head and doctype stay as they are
 		$typo = new \PHP_Typography\PHP_Typography();
-		$html = $typo->process($html, $settings);
-
-		return $html;
+		if(preg_match('~^(.*?<body\b[^>]*>)(.*)(</body>.*)$~is', $html, $m)) {
+			return $m[1] . $typo->process($m[2], $settings) . $m[3];
+		}
+		return $typo->process($html, $settings);
 	}
 
 	private function typografCyr($html) {

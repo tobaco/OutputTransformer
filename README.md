@@ -57,6 +57,9 @@ Don't hesitate to check and adjust OutputTransformer settings after the module i
 | Replace what / Replace by | `replaceWhats`, `replaceBys` | `\s&\s` → `&nbsp;&&nbsp;` | See "Replace rules" |
 | Empty replacement deletes | `replaceEmptyDeletes` | off | Since 0.5.0 |
 | *Language* typograf | `typograf_<language name>` | none | Intl or Cyrillic, per language; `typograf_default` on a site without LanguageSupport |
+| Intl typograf: what to change | `intlScope` | everything | Since 0.6.0. `punctuation`: only quotes, dashes and ellipses (no hyphenation, no `<span>` wrappers, no added spaces) |
+| Intl typograf: quotes | `intlQuotes` | php-typography default | Since 0.6.0. `de` „…“ ‚…‘, `deGuillemets` »…« ›…‹, `ch` «…» ‹…› |
+| Intl typograf: dashes | `intlDashes` | php-typography default | Since 0.6.0. `internationalNoHairSpaces` – with normal spaces, `international` with hair spaces, `traditionalUS` |
 | Cyrillic typograf: make links of URLs | `emtAutoLinks` | off | Since 0.5.0, EMT option `Text.auto_links` |
 | Cyrillic typograf: spaces after punctuation | `emtAutospaceAfter` | off | Since 0.5.0, EMT option `Space.autospace_after` |
 
@@ -115,6 +118,8 @@ To retire OutputFilter 008 (ofsla), put its built-in rules here. They ran after 
 ### Typography per language
 
 Each language has its own setting, `typograf_<language name>`: none, **Intl** (php-typography) or **Cyrillic** (EMT). On a site without LanguageSupport there is one, `typograf_default`, the name of the default language, so the setting survives adding LanguageSupport later.
+
+**Intl** works on the page's body as a fragment: php-typography's parser rejects a whole document with a doctype, so up to 0.5.1 full pages were left as they were. For German text without hyphens and extra markup choose **what to change: only quotes, dashes and ellipses**, **quotes: German** and **dashes: international**.
 
 **Intl** hyphenates by the language name: `en` en-US, `fr` fr, `es` es, `de` de, `ru` ru, anything else en-US. Up to 0.4.2 French and Spanish were mapped to `fr-FR` and `es-ES`, which php-typography does not have, so they got no hyphenation.
 

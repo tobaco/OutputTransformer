@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.6.0 (2026-12-11)
+
+Fork `tobaco/OutputTransformer`. Stored settings keep working: no key renamed or removed, the
+new keys default to the old behaviour.
+
+### Fixed
+- Intl typograf on whole pages: php-typography's parser rejects a document with a doctype and
+  returned it unchanged, so up to 0.5.1 full pages got no typography at all, only fragments
+  without a doctype did. The body is now processed as a fragment; doctype and head stay as they
+  are. **Sites with the Intl typograf selected get typography on full pages for the first time:
+  compare rendered pages after the update.**
+
+### Added
+- `intlScope`: `punctuation` changes only quotes, dashes and ellipses. Hyphenation, the
+  `<span class="numbers|caps|amp|quo|…">` wrappers, dewidowing, unit and dash spacing and the
+  other markup rules are off. Empty: everything, with hyphenation, as before.
+- `intlQuotes`: `de` („…“ ‚…‘), `deGuillemets` (»…« ›…‹), `ch` («…» ‹…›). Empty: php-typography's
+  default (“…” ‘…’).
+- `intlDashes`: `internationalNoHairSpaces` (– with normal spaces), `international` (– with hair
+  spaces), `traditionalUS`. Empty: php-typography's default.
+
 ## 0.5.1 (2026-11-24)
 
 ### Changed

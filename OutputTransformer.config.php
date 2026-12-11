@@ -122,6 +122,44 @@ foreach($typografLanguages as $languageName => $languageTitle) {
 	);
 }
 
+//Intl (php-typography) options; empty = as up to 0.5.1
+$config[] = array(
+	'name' => 'intlScope',
+	'type' => 'select',
+	'label' => $this->_('Intl typograf: what to change'),
+	'options' => array(
+		'' => $this->_('Everything php-typography does, with hyphenation (as before)'),
+		'punctuation' => $this->_('Only quotes, dashes and ellipses'),
+	),
+	'notes' => $this->_('"Only quotes …": no soft hyphens, no <span> wrappers (numbers, caps, &), no added spaces.'),
+	'columnWidth' => 34,
+);
+
+$config[] = array(
+	'name' => 'intlQuotes',
+	'type' => 'select',
+	'label' => $this->_('Intl typograf: quotes'),
+	'options' => array(
+		'' => $this->_('php-typography default (“…” ‘…’)'),
+		'de' => $this->_('German („…“ ‚…‘)'),
+		'deGuillemets' => $this->_('German guillemets (»…« ›…‹)'),
+		'ch' => $this->_('Swiss («…» ‹…›)'),
+	),
+	'columnWidth' => 33,
+);
+
+$config[] = array(
+	'name' => 'intlDashes',
+	'type' => 'select',
+	'label' => $this->_('Intl typograf: dashes'),
+	'options' => array(
+		'' => $this->_('php-typography default (US: — without spaces)'),
+		'internationalNoHairSpaces' => $this->_('International (– with normal spaces)'),
+		'international' => $this->_('International (– with hair spaces)'),
+	),
+	'columnWidth' => 33,
+);
+
 //EMT (Cyrillic typograf) rules that OutputFilter switched off; off unless checked
 $config[] = array(
 	'name' => 'emtAutoLinks',

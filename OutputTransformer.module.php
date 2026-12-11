@@ -17,7 +17,7 @@ class OutputTransformer extends WireData implements Module, ConfigurableModule {
 	public static function getModuleInfo() {
 		return array(
 			'title' => 'OutputTransformer',
-			'version' => '0.6.0',
+			'version' => '0.7.0',
 			'summary' => 'Strips extra symbols from output, performs typographics, replacements etc.',
 			'author' => 'AT / atis.pro',
 			'href' => 'http://atis.pro',
@@ -265,6 +265,47 @@ class OutputTransformer extends WireData implements Module, ConfigurableModule {
 	 */
 	public static function lines($text) {
 		return preg_split('~\R~', (string) $text);
+	}
+
+	/**
+	 * Typographs an HTML fragment that is not part of a rendered page, e.g. markup a template
+	 * sends inside a JSON response, with the same settings, masking and <no-typografy> wrappers
+	 * as a page. Does nothing (only removes the markers) when the module is disabled or the
+	 * typografy stage is off.
+	 *
+	 * @param string $html
+	 * @return string
+	 *
+	 */
+	public function typografyFragment($html) {
+		$html = (string) $html;
+		if($html === '') return $html;
+		if(!$this->isEnabled || $this->get('typografyPriority') === '' || !$this->helpersPresent()) {
+			return self::stripMarkers($html, array('typografy'));
+		}
+		return $this->apply($html, 'typografy');
+	}
+
+	/**
+	 * Typographs plain text (no markup), e.g. a title in a JSON value: the text is escaped,
+	 * typographed as a fragment and returned as plain text again
+	 *
+	 * @param string $text
+	 * @return string
+	 *
+	 */
+	public function typografyText($text) {
+		$text = (string) $text;
+		if(trim($text) === '') return $text;
+		$html = $this->typografyFragment(htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8'));
+		return html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+	}
+
+	private function helpersPresent() {
+		foreach(static::HELPERS as $helper) {
+			if(!is_file(__DIR__ . "/$helper")) return false;
+		}
+		return true;
 	}
 
 	public function hookTypografy(HookEvent $event) {

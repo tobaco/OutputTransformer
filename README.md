@@ -119,6 +119,8 @@ To retire OutputFilter 008 (ofsla), put its built-in rules here. They ran after 
 
 Each language has its own setting, `typograf_<language name>`: none, **Intl** (php-typography) or **Cyrillic** (EMT). On a site without LanguageSupport there is one, `typograf_default`, the name of the default language, so the setting survives adding LanguageSupport later.
 
+**JSON and other non-HTML responses** are never transformed. Markup or text sent inside them can be typographed with the same settings by calling `$modules->get('OutputTransformer')->typografyFragment($html)` or `->typografyText($text)` (since 0.7.0).
+
 **Intl** works on the page's body as a fragment: php-typography's parser rejects a whole document with a doctype, so up to 0.5.1 full pages were left as they were. For German text without hyphens and extra markup choose **what to change: only quotes, dashes and ellipses**, **quotes: German** and **dashes: international**.
 
 **Intl** hyphenates by the language name: `en` en-US, `fr` fr, `es` es, `de` de, `ru` ru, anything else en-US. Up to 0.4.2 French and Spanish were mapped to `fr-FR` and `es-ES`, which php-typography does not have, so they got no hyphenation.

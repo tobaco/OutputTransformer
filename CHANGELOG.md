@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0 (2026-12-11)
+
+### Added
+- `typografyFragment($html)`: typographs markup that is not part of a rendered page, for
+  example card HTML a template sends inside a JSON response, with the page's settings, masking
+  and `<no-typografy>` wrappers. Off (markers removed only) when the module or the typografy
+  stage is off.
+- `typografyText($text)`: the same for plain text (a title in a JSON value); returns plain text.
+
+No change for sites that do not call them.
+
 ## 0.6.0 (2026-12-11)
 
 Fork `tobaco/OutputTransformer`. Stored settings keep working: no key renamed or removed, the
